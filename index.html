@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>תיק מסע מורחב: ליסבון - עידו ונירית</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: "Azulejo & Stone"
+         Primary: #1e3a8a (Deep Blue - Azulejo)
+         Secondary: #f5f5f4 (Warm Stone/Paper)
+         Accent: #ea580c (Terracotta/Orange - Rooftops)
+         Neutral: #475569 (Slate Gray)
+    -->
+
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #f5f5f4; /* Stone background */
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .azulejo-pattern {
+            background-color: #1e3a8a;
+            background-image: radial-gradient(#2563eb 2px, transparent 2px);
+            background-size: 20px 20px;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px; 
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .tab-active {
+            border-bottom: 3px solid #ea580c;
+            color: #ea580c;
+            font-weight: bold;
+        }
+        .tab-inactive {
+            color: #64748b;
+        }
+        .timeline-line {
+            position: absolute;
+            right: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #cbd5e1;
+            z-index: 0;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .prose-custom p {
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="bg-stone-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="azulejo-pattern text-white p-6 shadow-lg">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center text-center md:text-right">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">🇵🇹 ליסבון: עידו ונירית</h1>
+                <p class="text-blue-200">26 פברואר - 4 מרץ 2026</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-white/10 backdrop-blur-sm p-3 rounded-lg border border-white/20">
+                <div class="text-sm uppercase tracking-wide opacity-80">סטטוס טיול</div>
+                <div class="text-xl font-bold" id="countdown-timer">...טוען</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="bg-white shadow sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 overflow-x-auto">
+            <div class="flex space-x-8 space-x-reverse min-w-max">
+                <button onclick="showSection('dashboard')" class="nav-btn py-4 px-2 hover:text-blue-800 transition-colors" id="btn-dashboard">לוח בקרה</button>
+                <button onclick="showSection('itinerary')" class="nav-btn py-4 px-2 hover:text-blue-800 transition-colors" id="btn-itinerary">לו"ז יומי</button>
+                <button onclick="showSection('logistics')" class="nav-btn py-4 px-2 hover:text-blue-800 transition-colors" id="btn-logistics">היסטוריה וקניות</button>
+                <button onclick="showSection('hotels')" class="nav-btn py-4 px-2 hover:text-blue-800 transition-colors" id="btn-hotels">מלונות וטיסות</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto max-w-4xl p-4 md:p-6 space-y-8">
+
+        <!-- SECTION: DASHBOARD -->
+        <section id="dashboard" class="page-section animate-fade-in">
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6 border-t-4 border-blue-800">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">👋 ברוכים הבאים לליסבון המורחבת</h2>
+                <p class="text-gray-600 mb-4">
+                    תיק המסע הדיגיטלי המלא שלכם. מעבר ללו"ז הבסיסי, הוספנו כאן המלצות קניות שוות, רקע היסטורי מעמיק שיעזור לכם להבין את העיר, והצעות למסעדות ופעילויות לשעות הפנאי.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <h3 class="font-bold text-blue-900 mb-2">🛫 טיסה הלוך (LY375)</h3>
+                        <div class="text-sm text-blue-800">
+                            <span class="block">📅 יום ה', 26.2 | ⏰ 13:40 - 17:50</span>
+                            <span class="block">📍 תל אביב -> ליסבון</span>
+                        </div>
+                    </div>
+                    <div class="bg-orange-50 p-4 rounded-lg border border-orange-100">
+                        <h3 class="font-bold text-orange-900 mb-2">🏨 יעד ראשון</h3>
+                        <div class="text-sm text-orange-800">
+                            <span class="block">NH Collection Lisboa Liberdade</span>
+                            <span class="block">📍 Av. da Liberdade 180 B</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Weather Chart Card -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">☀️ תחזית וביגוד</h3>
+                    <p class="text-sm text-gray-500 mb-4">צפי הטמפרטורות לימי הטיול.</p>
+                    <div class="chart-container">
+                        <canvas id="weatherChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Quick Tips Card -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">💡 טיפים מנצחים</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <span class="text-xl ml-3">👟</span>
+                            <span class="text-gray-700 text-sm"><strong>נעליים:</strong> 7 הגבעות של ליסבון מרוצפות באבני "קלסאדה" פורטוגזיות. חלקות מאוד! רק סניקרס או נעלי הליכה נוחות.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-xl ml-3">🚕</span>
+                            <span class="text-gray-700 text-sm"><strong>תחבורה:</strong> התקינו מראש Bolt ו-Uber. הנסיעות בעיר עולות 3-7 יורו וזה חוסך המון עליות מפרכות.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-xl ml-3">💳</span>
+                            <span class="text-gray-700 text-sm"><strong>תשלומים:</strong> כמעט הכל באשראי (NFC/Apple Pay), אבל כדאי להחזיק כ-50 יורו במזומן לטיפים בסיורים (למשל Sandemans) ובתי קפה קטנים.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-xl ml-3">🍷</span>
+                            <span class="text-gray-700 text-sm"><strong>Vinho Verde:</strong> אל תפספסו את "היין הירוק" הפורטוגזי. יין צעיר, קליל ומעט מוגז. מושלם לצהריים.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ITINERARY -->
+        <section id="itinerary" class="page-section hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">📅 המסלול היומי העשיר</h2>
+                <p class="text-gray-600">כל יום תוכנן בקפידה. לחצו על הימים כדי לראות את ההמלצות המלאות.</p>
+            </div>
+
+            <!-- Day Tabs -->
+            <div class="flex space-x-2 space-x-reverse overflow-x-auto pb-4 mb-4 border-b border-gray-200" id="day-tabs-container">
+                <!-- Tabs injected by JS -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Timeline Column -->
+                <div class="lg:col-span-2">
+                    <div id="day-content" class="bg-white rounded-xl shadow-sm p-6 min-h-[500px]">
+                        <!-- Content injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Day Info Column -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Vibe Chart -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-2">אופי היום</h3>
+                        <p class="text-xs text-gray-500 mb-4">מדד האנרגיה ותחומי העניין ליום זה:</p>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="vibeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Day Highlights Box -->
+                    <div class="bg-orange-50 rounded-xl shadow-sm p-6 border border-orange-100">
+                        <h3 class="text-lg font-bold text-orange-900 mb-3">⭐ היילייטס והמלצות</h3>
+                        <ul id="day-highlights" class="list-disc list-inside text-sm text-orange-800 space-y-2">
+                            <!-- Injected by JS -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: LOGISTICS (HISTORY & SHOPPING) -->
+        <section id="logistics" class="page-section hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">📚 היסטוריה, תרבות ומדריך קניות</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Extended History -->
+                <div class="bg-white rounded-xl shadow-sm p-6 md:col-span-2 prose-custom">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">📜 סיפורה של פורטוגל: אימפריה, חורבן ותקומה</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-600">
+                        <div>
+                            <strong class="text-gray-800 block mb-1">🌍 עידן התגליות (המאות ה-15 וה-16):</strong>
+                            <p>ליסבון הפכה לאחת הערים העשירות בעולם. ספנים כמו ואסקו דה גאמה יצאו מרובע בלם כדי לגלות נתיבי סחר להודו וברזיל. העושר העצום מתבלינים וזהב מימן את "האדריכלות המנואלינית" (ע"ש המלך מנואל הראשון) - סגנון בנייה מפואר המעוטר במוטיבים ימיים כמו חבלים ואלמוגים אבן (תראו זאת במנזר ז'רונימוש).</p>
+                        </div>
+                        <div>
+                            <strong class="text-gray-800 block mb-1">🏚️ רעידת האדמה הגדולה (1755):</strong>
+                            <p>ב-1 בנובמבר 1755 (חג כל הקדושים, כשהכנסיות היו מלאות), רעידת אדמה אדירה (מוערכת ב-8.5-9 בסולם ריכטר) הכתה בליסבון, מלווה בצונאמי וגלי שריפות. כ-85% מהעיר נחרבה. "המרקיז דה פומבל" לקח פיקוד ובנה את אזור ה-Baixa (העיר התחתית) מחדש, עם רשת רחובות שתי-וערב ובניינים נגד רעידות אדמה - תכנון עירוני מהמתקדמים לתקופתו.</p>
+                        </div>
+                        <div>
+                            <strong class="text-gray-800 block mb-1">🌸 מהפכת הציפורנים (1974):</strong>
+                            <p>פורטוגל נשלטה ע"י הדיקטטור אנטוניו סלזאר במשך עשרות שנים (המדינה הייתה ענייה ומבודדת). ב-25 באפריל 1974, קציני צבא ביצעו הפיכה ללא שפיכות דמים. התושבים יצאו לרחובות ושמו פרחי ציפורן בקני הרובים של החיילים כאות לשלום. זו אחת המהפכות השקטות והיפות בהיסטוריה, שהביאה לדמוקרטיה.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shopping Guide -->
+                <div class="bg-white rounded-xl shadow-sm p-6 md:col-span-2">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">🛍️ מדריך הקניות המלא לליסבון</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-pink-50 p-4 rounded-lg border border-pink-100">
+                            <h4 class="font-bold text-pink-900 mb-2">💎 שדרת החירות (Avenida da Liberdade)</h4>
+                            <p class="text-sm text-pink-800 mb-2"><strong>השדרה שלכם!</strong> זהו ה"שאנז אליזה" של ליסבון. תמצאו כאן את מותגי העל: Gucci, Prada, Louis Vuitton, Cartier, Carolina Herrera ועוד. גם אם לא קונים, חוויית השיטוט בין העצים והקיוסקים העתיקים (Quiosques) לדרינק באמצע השדרה היא חובה.</p>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                            <h4 class="font-bold text-indigo-900 mb-2">👗 רובע Chiado & Baixa</h4>
+                            <p class="text-sm text-indigo-800 mb-2"><strong>אופנה ורשתות:</strong> מדרחוב אוגוסטה (Rua Augusta) ורובע שיאדו מלאים ברשתות אירופאיות שוות (Zara, Mango, Massimo Dutti, Pull&Bear) שלרוב זולות יותר מבארץ. מומלץ לבקר בקניון <em>Armazéns do Chiado</em> ההיסטורי.</p>
+                        </div>
+                        <div class="bg-teal-50 p-4 rounded-lg border border-teal-100">
+                            <h4 class="font-bold text-teal-900 mb-2">🎨 בוטיקים ואמנות (Príncipe Real)</h4>
+                            <p class="text-sm text-teal-800 mb-2"><strong>שיק קונספטואלי:</strong> שכונת פרינסיפה ריאל היא הטרנדית ביותר. חובה לבקר ב-<strong>Embaixada</strong>: ארמון ניאו-מורי מדהים מהמאה ה-19 שהוסב לגלריית קניות עם מותגים פורטוגליים מקומיים, עיצוב הבית ואופנה, סביב חצר פנימית עוצרת נשימה.</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                            <h4 class="font-bold text-purple-900 mb-2">🏬 קניונים גדולים (ימי גשם או השלמות)</h4>
+                            <p class="text-sm text-purple-800 mb-2"><strong>El Corte Inglés:</strong> כלבו הספרדי הענק, תחנת מטרו São Sebastião. יש בו הכל מאיפור, בגדים ועד קומת גורמה מטורפת למטה.<br><strong>Centro Colombo:</strong> אחד הקניונים הגדולים באירופה (תחנת Colégio Militar/Luz), למי שמחפש ריכוז אדיר של חנויות רגילות תחת קורת גג אחת.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Culture Snacks -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">🎸 מוזיקת פאדו (Fado)</h3>
+                    <p class="text-sm text-gray-600 mb-3">נשמתה של פורטוגל. הפירוש הוא "גורל". אלו שירי געגועים עמוקים ובלדות נוגות (Saudade) המושרים לרוב בליווי גיטרה פורטוגזית בעלת 12 מיתרים. התפתח בבתי המרזח של רובע אלפמה העתיק על ידי מלחים, בוהמיינים ונשותיהם שהמתינו לשובם.</p>
+                    <p class="text-sm text-gray-600"><strong>טיפ:</strong> הימנעו מ"מועדוני פאדו לתיירים" יקרים. חפשו מסעדת <em>Tasca</em> קטנה באלפמה או באיירו אלטו שבהן נגנים מקומיים קמים ושרים באותנטיות.</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">🖼️ אריחי אזולז'וס (Azulejos)</h3>
+                    <p class="text-sm text-gray-600 mb-3">האריחים הקרמיים (לרוב בכחול-לבן) המעטרים את קירות ליסבון מבחוץ ומבפנים. מקור המילה בערבית ("אל-זליג'" - אבן מלוטשת). הם נועדו במקור לווסת חום בתוך הבתים, אך הפכו לאמנות שמספרת סיפורים היסטוריים, דתיים, ואפילו קומיקס מוקדם.</p>
+                    <p class="text-sm text-gray-600"><strong>מוזיאון:</strong> המוזיאון הלאומי לאזולז'וס נמצא בליסבון והוא מהמם ביופיו.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: HOTELS & FLIGHTS -->
+        <section id="hotels" class="page-section hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">🏨 טיסות, מלונות ומנהלות</h2>
+            
+            <!-- Flights -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-8 md:col-span-2">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">✈️ פרטי טיסות (אל-על)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gray-50 p-4 rounded border border-gray-200">
+                        <h4 class="font-bold text-gray-700">הלוך: TLV ➔ LIS</h4>
+                        <p class="text-sm text-gray-600">טיסה LY375</p>
+                        <p class="text-sm text-gray-600">המראה: יום ה', 26.2 ב-13:40</p>
+                        <p class="text-sm text-gray-600">נחיתה: 17:50</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded border border-gray-200">
+                        <h4 class="font-bold text-gray-700">חזור: LIS ➔ TLV</h4>
+                        <p class="text-sm text-gray-600">טיסה LY376</p>
+                        <p class="text-sm text-gray-600">המראה: יום ג', 3.3 ב-19:15</p>
+                        <p class="text-sm text-gray-600">נחיתה: יום ד', 4.3 ב-02:30</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-gray-600 mb-8">
+                אתם לנים בשני מלונות מצוינים הממוקמים על אותה שדרה יוקרתית (Avenida da Liberdade). המעבר ביניהם קליל ביותר.
+            </p>
+
+            <div class="relative">
+                <!-- Connecting Line -->
+                <div class="absolute right-8 top-12 bottom-12 w-1 bg-gray-300 hidden md:block"></div>
+
+                <!-- Hotel 1 -->
+                <div class="relative bg-white rounded-xl shadow-md p-6 mb-8 ml-0 md:mr-16 border-r-4 border-blue-600 transition hover:shadow-lg">
+                    <div class="absolute -right-10 top-6 bg-blue-600 text-white w-8 h-8 rounded-full items-center justify-center hidden md:flex font-bold">1</div>
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">NH Collection Lisboa Liberdade</h3>
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mt-2 md:mt-0">לילה ראשון: 26.2</span>
+                    </div>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        📍 <strong>Av. da Liberdade 180 B</strong><br>
+                        מלון 4 כוכבים מעולה. גולת הכותרת היא הבריכה והבר על הגג (Ático) עם נוף פנורמי.
+                    </p>
+                    <div class="bg-blue-50 p-3 rounded text-sm text-blue-900">
+                        <strong>המלצה:</strong> בערב ההגעה, אל תפספסו דרינק מול הנוף בגג המלון לאווירה רומנטית ראשונית.
+                    </div>
+                </div>
+
+                <!-- The Move -->
+                <div class="relative bg-yellow-50 rounded-xl shadow-sm p-4 mb-8 ml-0 md:mr-16 border border-yellow-200 text-center">
+                    <div class="absolute -right-9 top-1/2 transform -translate-y-1/2 bg-yellow-400 text-white w-6 h-6 rounded-full items-center justify-center hidden md:flex font-bold text-xs">🚶</div>
+                    <h4 class="font-bold text-yellow-800 mb-1">המעבר (יום ו' בבוקר)</h4>
+                    <p class="text-sm text-yellow-700">
+                        הליכה של <strong>3 דקות בלבד (250 מטר)</strong> לאורך השדרה. אין צורך במונית! פשוט מגלגלים את המזוודות בנחת.
+                    </p>
+                </div>
+
+                <!-- Hotel 2 -->
+                <div class="relative bg-white rounded-xl shadow-md p-6 ml-0 md:mr-16 border-r-4 border-green-600 transition hover:shadow-lg">
+                    <div class="absolute -right-10 top-6 bg-green-600 text-white w-8 h-8 rounded-full items-center justify-center hidden md:flex font-bold">2</div>
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-900">138 Liberdade Hotel</h3>
+                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2 md:mt-0">27.2 - 3.3 (הזמנה 31559)</span>
+                    </div>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        📍 <strong>Av. da Liberdade 138</strong><br>
+                        מלון 5 כוכבים בוטיקי עם עיצוב עכשווי ומיוחד. ארוחת הבוקר כלולה ומצוינת. יש בו גם בר אינטימי.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Packing List inside Logistics -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mt-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">🎒 צ'קליסט אריזה מהיר</h3>
+                <div class="space-y-2 grid grid-cols-1 md:grid-cols-2" id="packing-list">
+                    <!-- Items injected via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-200 text-center p-6 mt-8 text-gray-500 text-sm flex flex-col items-center border-t border-stone-300">
+        <p class="font-bold text-gray-700 text-base">נסיעה טובה ורומנטית, עידו ונירית! ❤️</p>
+        <button onclick="downloadApp()" class="mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-800 text-white rounded-full shadow-lg hover:bg-blue-900 hover:shadow-xl transition-all text-sm font-bold">
+            <span class="text-lg">⬇️</span>
+            <span>הורד את האפליקציה כקובץ לטלפון</span>
+        </button>
+        <p class="text-xs mt-3 max-w-xs mx-auto text-gray-400">הורידו את הקובץ ושילחו בוואטסאפ. לחיצה עליו בטלפון תפתח אותו ככתובת דפדפן פרטית.</p>
+    </footer>
+
+    <!-- LOGIC -->
+    <script>
+        // --- DATA ---
+        const tripDates = {
+            start: new Date('2026-02-26T13:40:00'),
+            end: new Date('2026-03-03T19:15:00')
+        };
+
+        const packingItems = [
+            "דרכונים וכרטיסי טיסה מודפסים/בנייד",
+            "נעלי הליכה נוחות (הכי חשוב בליסבון!)",
+            "מעיל גשם קל / מטריה",
+            "בגדים בשיטת השכבות (חם ביום, קר בערב)",
+            "מתאם לחשמל (אירופאי סטנדרטי)",
+            "מטען נייד (Power Bank)",
+            "תרופות קבועות",
+            "בגד אלגנטי לערב / מסעדה טובה"
+        ];
+
+        const daysData = [
+            {
+                id: 'day1',
+                date: '26.2',
+                dayName: 'יום ה׳',
+                title: 'נחיתה, שדרה וערב ג\'אז',
+                vibe: [9, 3, 7, 3, 2], // Romance, Effort, Food, Culture, Shopping
+                highlights: ['תצפית מהגג של NH', 'שיטוט בשדרת ליברדאדה', 'אווירת ג\'אז/בלוז'],
+                events: [
+                    { time: '13:40', title: 'טיסה לליסבון', desc: 'טיסת אל על LY375. נחיתה משוערת ב-17:50.' },
+                    { time: '18:30', title: 'הגעה למלון NH', desc: 'הזמינו Bolt מהשדה (כ-15 יורו) לשדרת Liberdade המפוארת. צ\'ק אין במלון NH Collection 180B.' },
+                    { time: '19:30', title: 'דרינק שקיעה על הגג', desc: 'לפני שיוצאים, עלו לבר Ático על גג המלון כדי להשקיף על העיר והנהר מלמעלה עם קוקטייל ראשון.' },
+                    { time: '20:30', title: 'הליכה בשדרה וארוחת ערב', desc: 'רדו בשדרה היפהפייה המלאה בעצים וקיוסקים. <strong>המלצה לארוחה:</strong> "A Cevicheria" (בפרינסיפה ריאל הסמוכה). אוהבים ג\'אז ובלדות רומנטיות? חפשו את <em>Hot Clube de Portugal</em>, מועדון הג\'אז הוותיק באירופה שנמצא ממש קרוב לכיכר.' }
+                ]
+            },
+            {
+                id: 'day2',
+                date: '27.2',
+                dayName: 'יום ו׳',
+                title: 'טעימות קולינריות ואלפמה',
+                vibe: [7, 6, 10, 8, 4], 
+                highlights: ['מעבר קליל למלון 138', 'סיור Lisbon Roots', 'קניות שיאדו', 'ערב באלפמה'],
+                events: [
+                    { time: '10:00', title: 'מעבר למלון 138 Liberdade', desc: 'צ\'ק אאוט. הליכה קצרה ונעימה של 3 דקות במורד אותה שדרה. השאירו את המזוודות בקבלה אם החדר טרם מוכן.' },
+                    { time: '10:30', title: 'בוקר ברובע שיאדו (Chiado)', desc: 'שכונת האלגנטיות והאמנים. שתו קפה במסעדת <em>A Brasileira</em> המיתולוגית, בקרו בחנות הספרים העתיקה בעולם (Livraria Bertrand), ואפשר גם קצת קניות (Zara, Massimo Dutti).' },
+                    { time: '15:00', title: 'סיור אוכל: Lisbon Roots', desc: 'מפגש: Largo de São Domingos. הסיור אורך 3.5 שעות עד 18:30 בקבוצה קטנה. יכלול המון טעימות (נקניקים, גבינות, יין) ושילוב של תרבות יהודית/מקומית. תבואו עם תיאבון!' },
+                    { time: '19:30', title: 'חזרה בזמן ברובע Alfama', desc: 'אחרי הסיור, טפסו או קחו טוק-טוק לרובע אלפמה, החלק העתיק שלא נהרס ברעידת האדמה. סמטאות צרות, כביסה תלויה וצלילי פאדו. מצאו פאב קטן לשתות פורט ולשמוע את המוזיקה המסורתית.' }
+                ]
+            },
+            {
+                id: 'day3',
+                date: '28.2',
+                dayName: 'שבת',
+                title: 'העיר התחתית ושווקים',
+                vibe: [6, 8, 8, 9, 5],
+                highlights: ['סיור Sandemans', 'כיכר המסחר', 'שוק Time Out', 'רובע באיירו אלטו'],
+                events: [
+                    { time: '11:00', title: 'סיור מודרך - Sandemans Free Tour', desc: 'מפגש בכיכר המסחר האדירה (Praça do Comércio) ליד פסל הפרש. סיור של כשעתיים וחצי שיעשה לכם סדר בהיסטוריה של העיר. <strong>המלצה:</strong> הצטיידו בכ-25-30 יורו במזומן מראש להשאיר טיפ למדריך עבור שניכם (לפי בקשתך להעגלות).' },
+                    { time: '14:00', title: 'שוק Time Out (Mercado da Ribeira)', desc: 'אחרי הסיור, צעדו לאורך הנהר לשוק האוכל המקורה. עשרות דוכנים של מיטב השפים בליסבון תחת קורת גג אחת. תמיד עמוס ושמח.' },
+                    { time: '16:30', title: 'המעלית והתצפית', desc: 'מבט מקרוב על מעלית Santa Justa המפורסמת בבאיישה. לקראת שקיעה, שתו קוקטייל בתצפית <em>Miradouro de Santa Catarina</em> עם הנוף לנהר.' },
+                    { time: '20:00', title: 'ערב ב-Bairro Alto', desc: 'רובע המסיבות והמסעדות, שמתעורר לחיים רק בלילה. צפוף, צעיר, ומלא באפשרויות קולינריות. ארוחת ערב באחת ממסעדות הטאפאס שם.' }
+                ]
+            },
+            {
+                id: 'day4',
+                date: '01.3',
+                dayName: 'יום א׳',
+                title: 'אגדות ארמונות סינטרה',
+                vibe: [8, 10, 5, 10, 0],
+                highlights: ['ארמון הפנה הצבעוני', 'מערות קינטה דה רגלירה', 'המאפה המקומי'],
+                events: [
+                    { time: '09:00', title: 'רכבת לסינטרה (Sintra)', desc: 'יציאה מתחנת הרכבת היפהפייה Rossio. קחו רכבת שיוצאת כל 30 דק\'. הנסיעה כ-40 דקות (תשלום בכרטיס הנסיעה הירוק Viva Viagem שנטען בכסף).' },
+                    { time: '10:30', title: 'ארמון פנה (Palácio da Pena)', desc: '<strong>חובה קריטית:</strong> הזמינו מראש באתר הרשמי כרטיס עם שעת כניסה מדויקת! זהו ארמון הקיץ של המלוכה, נראה כמו טירת דיסני צבעונית בפסגת ההר.' },
+                    { time: '13:30', title: 'קינטה דה רגלירה (Quinta da Regaleira)', desc: 'ארמון ומזרקה עם "באר חניכה" מסתורית שיורדת לבטן האדמה, קשורה למסונים ולאבירי הטמפלרים. (מומלץ לקנות כרטיס מראש אונליין כדי לדלג על התור).' },
+                    { time: '16:00', title: 'מנוחה מתוקה', desc: 'בעיירה עצמה, עצרו בבית הקפה Casa Piriquita לאכול את המאפה הייחודי של סינטרה: <em>Travesseiros</em> (בצק עלים, קרם ביצים ושקדים).' },
+                    { time: '17:30', title: 'חזרה לליסבון', desc: 'רכבת חזרה. בערב - מנוחה לרגליים וארוחה רגועה במסעדה קרובה למלון שלכם.' }
+                ]
+            },
+            {
+                id: 'day5',
+                date: '02.3',
+                dayName: 'יום ב׳',
+                title: 'תגליות ימיות ועיצוב תעשייתי',
+                vibe: [6, 5, 8, 8, 6],
+                highlights: ['רובע בלם', 'המאפה המקורי!', 'LX Factory לאמנות וקניות'],
+                events: [
+                    { time: '10:00', title: 'רובע בלם (Belém)', desc: 'הגעה קלה עם חשמלית 15E מכיכר המסחר. כאן תראו את מגדל בלם ההיסטורי ואת אנדרטת התגליות ממנה יצאו דה גאמה ומגלן.' },
+                    { time: '11:30', title: 'מנזר ז\'רונימוש והפשטל דה בלם', desc: 'התרשמו מהמנזר העצום מבחוץ. לאחר מכן - התור המפורסם במאפיית <em>Pastéis de Belém</em> (נוסדה ב-1837). התור זז מהר. שבו בפנים ותזמינו את פשטידות הקרם האגדיות עם קינמון ואבקת סוכר.' },
+                    { time: '14:00', title: 'מוזיאון MAAT', desc: 'הליכה קצרה למוזיאון לאמנות, אדריכלות וטכנולוגיה. לא חובה להיכנס, אבל חובה לעלות על הגג הלבן המעוקל שלו לתצפית מהממת על הגשר (שנראה כמו גשר שער הזהב).' },
+                    { time: '15:30', title: 'בילוי ב-LX Factory', desc: 'קחו מונית קצרה למתחם LX Factory. מתחם טקסטיל נטוש שהפך למרכז צעיר. כנסו לחנות הספרים המטורפת <em>Ler Devagar</em>, תסתכלו על אמנות הרחוב (גרפיטי הדבורה), ועשו שופינג בבוטיקי מעצבים מקומיים.' },
+                    { time: '20:00', title: 'ארוחת סיום חגיגית', desc: 'ערב אחרון שלם בליסבון. שריינו מראש מסעדת שף מומלצת (למשל Alma, Belcanto או מסעדה מודרנית טובה כמו JNcQUOI שבשדרה שלכם).' }
+                ]
+            },
+            {
+                id: 'day6',
+                date: '03.3',
+                dayName: 'יום ג׳',
+                title: 'קניות אחרונות ופרידה',
+                vibe: [4, 4, 6, 2, 10],
+                highlights: ['יום קניות מרוכז', 'מוזיאון אוסף גולבנקיאן', 'טיסה חזרה'],
+                events: [
+                    { time: '09:30', title: 'צ\'ק אאוט איטי', desc: 'ארוחת בוקר אחרונה במלון 138. השאירו שם את המזוודות בשמירת חפצים.' },
+                    { time: '10:00', title: 'אפשרות 1: שופינג גראנד פינאלה', desc: 'זה הזמן להשלים קניות. אם רוצים הכל במקום אחד - סעו במטרו לקניון <em>El Corte Inglés</em>. אם רוצים יוקרה - אתם כבר על שדרת <em>Liberdade</em>. אם רוצים פריטי עיצוב ייחודיים - חזרו לארמון קניות <em>Embaixada</em> בפרינסיפה ריאל.' },
+                    { time: '10:00', title: 'אפשרות 2: קלאסיקה ואמנות', desc: 'אם שבעתם מקניות, בקרו במוזיאון "אוסף קלוסט גולבנקיאן" (Gulbenkian). אחד האוספים הפרטיים הטובים בעולם, הממוקם בתוך גנים שלווים - פרידה פסטורלית מהעיר.' },
+                    { time: '13:00', title: 'ארוחת צהריים מסכמת', desc: 'הזדמנות אחרונה ליהנות מפירות ים טריים, בקלה (Bacalhau) או פשוט טוסט מעולה בבית קפה מקומי.' },
+                    { time: '15:30', title: 'נסיעה לשדה התעופה', desc: 'הזמינו Bolt / Uber מהמלון. הנסיעה אורכת כ-20 דקות לטרמינל 1 (של אל על).' },
+                    { time: '19:15', title: 'טיסה חזרה לישראל', desc: 'טיסה LY376. תנחתו בתל אביב עייפים, מאוהבים ועמוסי חוויות ביום רביעי ה-4 במרץ ב-02:30.' }
+                ]
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentDayIndex = 0;
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCountdown();
+            initTabs();
+            renderDay(0);
+            initWeatherChart();
+            initPackingList();
+        });
+
+        // --- FUNCTIONS ---
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+            // Show selected
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update Nav Styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-800', 'font-bold', 'border-b-2', 'border-blue-800');
+                btn.classList.add('text-gray-600');
+            });
+            const activeBtn = document.getElementById(`btn-${sectionId}`);
+            activeBtn.classList.remove('text-gray-600');
+            activeBtn.classList.add('text-blue-800', 'font-bold', 'border-b-2', 'border-blue-800');
+        }
+
+        function initCountdown() {
+            const timerEl = document.getElementById('countdown-timer');
+            
+            setInterval(() => {
+                const now = new Date().getTime();
+                const distance = tripDates.start.getTime() - now;
+
+                if (distance < 0) {
+                    // Check if trip is ongoing
+                    if (now < tripDates.end.getTime()) {
+                        timerEl.innerHTML = "הטיול החל! תהנו! 🎉";
+                        return;
+                    } else {
+                        timerEl.innerHTML = "הטיול הסתיים בהצלחה";
+                        return;
+                    }
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                
+                timerEl.innerHTML = `${days} ימים, ${hours} שעות`;
+            }, 1000);
+        }
+
+        function initPackingList() {
+            const listEl = document.getElementById('packing-list');
+            packingItems.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center space-x-2 space-x-reverse";
+                div.innerHTML = `
+                    <input type="checkbox" id="pack-${index}" class="form-checkbox h-5 w-5 text-blue-600 rounded focus:ring-blue-500">
+                    <label for="pack-${index}" class="text-gray-700 cursor-pointer select-none text-sm">${item}</label>
+                `;
+                listEl.appendChild(div);
+                
+                // Add toggle logic
+                div.querySelector('input').addEventListener('change', (e) => {
+                    e.target.nextElementSibling.classList.toggle('line-through', e.target.checked);
+                    e.target.nextElementSibling.classList.toggle('text-gray-400', e.target.checked);
+                });
+            });
+        }
+
+        function initTabs() {
+            const container = document.getElementById('day-tabs-container');
+            daysData.forEach((day, index) => {
+                const btn = document.createElement('button');
+                btn.className = `flex-shrink-0 px-4 py-2 rounded-lg text-sm transition-all ${index === 0 ? 'bg-blue-800 text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'}`;
+                btn.innerHTML = `<span class="font-bold block">${day.dayName}</span><span class="text-xs opacity-80">${day.date}</span>`;
+                btn.onclick = () => renderDay(index);
+                btn.id = `tab-${index}`;
+                container.appendChild(btn);
+            });
+        }
+
+        function renderDay(index) {
+            currentDayIndex = index;
+            const data = daysData[index];
+
+            // Update Tabs Styles
+            daysData.forEach((_, idx) => {
+                const btn = document.getElementById(`tab-${idx}`);
+                if (idx === index) {
+                    btn.className = 'flex-shrink-0 px-4 py-2 rounded-lg text-sm bg-blue-800 text-white shadow-md transform scale-105 transition-all';
+                } else {
+                    btn.className = 'flex-shrink-0 px-4 py-2 rounded-lg text-sm bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 transition-all';
+                }
+            });
+
+            // Update Highlights
+            const highlightsEl = document.getElementById('day-highlights');
+            highlightsEl.innerHTML = data.highlights.map(h => `<li>${h}</li>`).join('');
+
+            // Update Vibe Chart
+            updateVibeChart(data.vibe);
+
+            // Update Timeline
+            const contentEl = document.getElementById('day-content');
+            let html = `
+                <h3 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 p-2 rounded-full ml-3 text-lg">🗓️</span>
+                    ${data.title}
+                </h3>
+                <div class="relative pl-4 space-y-8">
+                    <div class="timeline-line"></div>
+            `;
+
+            data.events.forEach(event => {
+                html += `
+                    <div class="relative flex items-start z-10">
+                        <div class="flex-shrink-0 w-16 text-left pl-4 pt-1">
+                            <span class="text-sm font-bold text-blue-900 bg-blue-50 px-2 py-1 rounded shadow-sm">${event.time}</span>
+                        </div>
+                        <div class="flex-grow bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all shadow-sm mr-4">
+                            <h4 class="font-bold text-gray-800 text-lg">${event.title}</h4>
+                            <p class="text-sm text-gray-600 mt-2 leading-relaxed">${event.desc}</p>
+                        </div>
+                        <div class="absolute -right-[5px] top-3 w-3 h-3 rounded-full bg-blue-500 border-2 border-white shadow"></div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            contentEl.innerHTML = html;
+        }
+
+        // --- CHARTS ---
+
+        function updateVibeChart(data) {
+            const canvasId = 'vibeChart';
+            
+            const existingChart = Chart.getChart(canvasId);
+            if (existingChart) {
+                existingChart.destroy();
+            }
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['רומנטיקה', 'הליכה ומאמץ', 'קולינריה', 'היסטוריה/תרבות', 'קניות'],
+                    datasets: [{
+                        label: 'מדד יומי',
+                        data: data,
+                        fill: true,
+                        backgroundColor: 'rgba(234, 88, 12, 0.2)', // Orange Accent
+                        borderColor: 'rgb(234, 88, 12)',
+                        pointBackgroundColor: 'rgb(234, 88, 12)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(234, 88, 12)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e5e7eb' },
+                            grid: { color: '#e5e7eb' },
+                            pointLabels: {
+                                font: { size: 12, family: 'Rubik', weight: 'bold' },
+                                color: '#475569'
+                            },
+                            min: 0,
+                            max: 10,
+                            ticks: { 
+                                display: false,
+                                stepSize: 1,      
+                                precision: 0      
+                            } 
+                        }
+                    }
+                }
+            });
+        }
+
+        function initWeatherChart() {
+            const canvasId = 'weatherChart';
+            
+            const existingChart = Chart.getChart(canvasId);
+            if (existingChart) {
+                existingChart.destroy();
+            }
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['26.2', '27.2', '28.2', '01.3', '02.3', '03.3'],
+                    datasets: [
+                        {
+                            label: 'מקסימום ביום',
+                            data: [16, 15, 16, 14, 15, 16],
+                            borderColor: 'rgb(234, 88, 12)', // Warm
+                            backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                            tension: 0.4,
+                            fill: false,
+                            pointBackgroundColor: 'rgb(234, 88, 12)'
+                        },
+                        {
+                            label: 'מינימום בלילה',
+                            data: [9, 10, 9, 8, 9, 10],
+                            borderColor: 'rgb(30, 58, 138)', // Cool
+                            backgroundColor: 'rgba(30, 58, 138, 0.1)',
+                            tension: 0.4,
+                            fill: false,
+                            pointBackgroundColor: 'rgb(30, 58, 138)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Rubik' } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '°C';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 5,
+                            max: 20,
+                            ticks: { 
+                                stepSize: 2,
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- DOWNLOAD FUNCTIONALITY ---
+        function downloadApp() {
+            // Get the entire HTML document
+            let htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            
+            // Create a Blob from the HTML string
+            const blob = new Blob([htmlContent], { type: "text/html" });
+            const url = URL.createObjectURL(blob);
+            
+            // Create a temporary anchor element to trigger download
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html"; // Updated download name for Git standard
+            
+            // Append, click, and cleanup
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
